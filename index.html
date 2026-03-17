@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FlightsAI">
+<meta name="theme-color" content="#0C447C">
+<meta name="description" content="FlightsAI — Tu guía de viaje inteligente con 400+ destinos">
+
+<title>FlightsAI ✈</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- iOS splash screens -->
+<meta name="apple-touch-startup-image" content="icons/icon-512.png">
+
+<style>
+/* ═══════════════════════════════════════════
+   FLIGHTSAI PWA — Mobile-First App Styles
+═══════════════════════════════════════════ */
+:root {
+  --blue:        #0C447C;
+  --blue2:       #185FA5;
+  --blue3:       #378ADD;
+  --blue-bg:     #E6F1FB;
+  --green:       #0F6E56;
+  --green2:      #1D9E75;
+  --green-bg:    #E1F5EE;
+  --amber:       #854F0B;
+  --amber2:      #BA7517;
+  --amber-bg:    #FAEEDA;
+  --red:         #993C1D;
+  --red2:        #D85A30;
+  --red-bg:      #FAECE7;
+  --purple:      #534AB7;
+  --purple-bg:   #EEEDFE;
+  --gray:        #2C2C2A;
+  --text:        #1a1a1a;
+  --text2:       #5a5956;
+  --text3:       #9a9896;
+  --border:      #e8e7e4;
+  --border2:     #cccac6;
+  --bg:          #ffffff;
+  --bg2:         #f8f8f6;
+  --bg3:         #f0efe9;
+  --font:        'DM Sans', system-ui, -apple-system, sans-serif;
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bot:    env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+  --nav-h:       64px;
+  --header-h:    56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg2);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+input, select { font-family: var(--font); }
+img { display: block; }
+
+/* Prevent text selection on UI elements */
+.no-select { -webkit-user-select: none; user-select: none; }
+
+/* ── APP SHELL ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ── TOP HEADER ── */
+.app-header {
+  background: var(--blue);
+  padding: calc(var(--safe-top) + 10px) 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  z-index: 50;
+}
+.header-logo {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.3px;
+  flex-shrink: 0;
+}
+.header-search {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #fff;
+  outline: none;
+  -webkit-appearance: none;
+}
+.header-search::placeholder { color: rgba(255,255,255,0.6); }
+.header-search:focus { background: rgba(255,255,255,0.2); }
+.header-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 8px);
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bot);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 6px;
+  gap: 3px;
+  color: var(--text3);
+  font-size: 9px;
+  font-weight: 500;
+  transition: color 0.15s;
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item .nav-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.nav-item.active {
+  color: var(--blue2);
+}
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  background: var(--blue2);
+  border-radius: 0 0 3px 3px;
+}
+.nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 18px);
+  background: #dc3545;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 600;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  display: none;
+}
+.nav-badge.show { display: flex; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── SECTION STYLES ── */
+.section { padding: 16px; }
+.section-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title-sm {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.count-pill {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--bg3);
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+/* ── HERO BANNER ── */
+.hero-banner {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 100%);
+  margin: 16px;
+  border-radius: 16px;
+  padding: 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::after {
+  content: '✈';
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  font-size: 80px;
+  opacity: 0.08;
+}
+.hero-banner h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.hero-banner p  { font-size: 12px; opacity: 0.75; margin-bottom: 14px; }
+.hero-pills     { display: flex; gap: 6px; flex-wrap: wrap; }
+.hero-pill {
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.9);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* ── CONTINENT FILTER ── */
+.cont-scroll {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.cont-scroll::-webkit-scrollbar { display: none; }
+.cont-chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border2);
+  background: var(--bg);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cont-chip.active {
+  background: var(--blue2);
+  color: #fff;
+  border-color: var(--blue2);
+}
+
+/* ── DESTINATION GRID ── */
+.dest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 16px;
+}
+.dest-card {
+  background: var(--bg);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.dest-card:active { transform: scale(0.97); }
+.dc-img {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+}
+.dc-fav {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 26px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.dc-fav.saved { background: rgba(210,40,40,0.85); }
+.dc-body { padding: 8px 10px 10px; }
+.dc-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-country { font-size: 10px; color: var(--text3); margin-bottom: 5px; }
+.dc-price { font-size: 11px; font-weight: 500; color: var(--green2); }
+.dc-tags { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 4px; }
+.dc-tag { font-size: 9px; padding: 2px 6px; border-radius: 7px; background: var(--blue-bg); color: var(--blue); font-weight: 500; }
+
+/* ── DETAIL SHEET (bottom sheet) ── */
+.sheet-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  animation: fadeInOverlay 0.2s ease;
+}
+.sheet-overlay.open { display: block; }
+@keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 201;
+  background: var(--bg);
+  border-radius: 20px 20px 0 0;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: var(--safe-bot);
+}
+.bottom-sheet.open { transform: translateY(0); }
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+.sheet-header {
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sheet-flag { font-size: 36px; }
+.sheet-title { font-size: 18px; font-weight: 600; color: var(--text); }
+.sheet-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.sheet-price-badge {
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.sheet-close {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sheet-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.sheet-tabs::-webkit-scrollbar { display: none; }
+.stab {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  background: none;
+  transition: all 0.15s;
+}
+.stab.active { color: var(--blue2); border-bottom-color: var(--blue2); }
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet-body::-webkit-scrollbar { display: none; }
+
+/* ── INFO ROWS ── */
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info-row:last-of-type { border-bottom: none; }
+.info-ico {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: var(--blue-bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.info-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.info-desc { font-size: 11px; color: var(--text2); line-height: 1.45; }
+
+/* ── BUTTONS ── */
+.ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  margin-right: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ext-btn:active { opacity: 0.75; transform: scale(0.97); }
+.btn-booking { background: #003580; color: #fff; }
+.btn-sky     { background: #00B0FF; color: #002060; }
+.btn-gfl     { background: #4285F4; color: #fff; }
+.btn-iberia  { background: #c0392b; color: #fff; }
+.btn-edreams { background: #FF5A00; color: #fff; }
+.btn-airbnb  { background: #FF5A5F; color: #fff; }
+.btn-blue    { background: var(--blue2); color: #fff; }
+.btn-green   { background: var(--green2); color: #fff; }
+.btn-cruise  { background: var(--purple); color: #fff; }
+.btn-car     { background: var(--amber); color: #fff; }
+.ai-cta {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--blue-bg);
+  color: var(--blue2);
+  border: 1.5px solid var(--blue2);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.ai-cta:active { background: #d0e8f8; }
+.ai-cta span { font-size: 14px; }
+
+/* ── AIRPORT ROW ── */
+.ap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ap-row:last-child { border-bottom: none; }
+.ap-code { font-size: 22px; font-weight: 700; color: var(--blue2); letter-spacing: 1px; }
+.ap-name { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.ap-dist { font-size: 12px; font-weight: 500; color: var(--text); }
+
+/* ── FLIGHT CARD ── */
+.fl-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  margin-bottom: 10px;
+}
+.fl-card:active { background: var(--bg2); }
+.fl-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.fl-airline { font-size: 13px; font-weight: 600; color: var(--text); }
+.fl-price   { font-size: 16px; font-weight: 700; color: var(--green2); }
+.fl-info    { font-size: 11px; color: var(--text2); margin-bottom: 9px; }
+
+/* ── BUDGET ── */
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.form-select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+.form-select:focus { outline: none; border-color: var(--blue2); }
+.budget-dest-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.bdc-flag  { font-size: 30px; margin-bottom: 5px; }
+.bdc-name  { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.bdc-total { font-size: 22px; font-weight: 700; color: var(--blue2); margin-bottom: 2px; }
+.bdc-curr  { font-size: 10px; color: var(--text3); }
+.bbar-row { padding: 9px 0; border-bottom: 1px solid var(--border); }
+.bbar-row:last-child { border-bottom: none; }
+.bbar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+.bbar-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bbt-name { font-size: 9px; color: var(--text3); margin-bottom: 2px; }
+.bbt-bg { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+.bbt-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.chart-wrap { position: relative; height: 200px; margin-top: 14px; }
+
+/* ── ITINERARY ── */
+.itin-day { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+.itin-hdr { background: var(--blue2); color: #fff; padding: 9px 13px; font-size: 12px; font-weight: 500; }
+.itin-slot { display: flex; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--border); }
+.itin-slot:last-child { border-bottom: none; }
+.itin-time { color: var(--blue2); font-size: 11px; font-weight: 600; min-width: 44px; flex-shrink: 0; }
+.itin-act { font-size: 12px; color: var(--text); line-height: 1.4; }
+.itin-tip { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.preview-badge {
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.gen-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--blue2);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  transition: opacity 0.15s;
+}
+.gen-btn:active { opacity: 0.85; }
+
+/* ── MAP ── */
+.map-container {
+  background: var(--bg);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin: 0 16px;
+}
+.map-legend {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.map-legend::-webkit-scrollbar { display: none; }
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text2); flex-shrink: 0; }
+.leg-dot  { width: 8px; height: 8px; border-radius: 50%; }
+#mapSvg { width: 100%; display: block; }
+.map-popup {
+  display: none;
+  margin: 8px 12px 12px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+}
+.map-popup.show { display: block; }
+
+/* ── STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-num { font-size: 20px; font-weight: 600; color: var(--text); }
+.stat-lbl { font-size: 9px; color: var(--text3); margin-top: 2px; }
+
+/* ── CRUISES ── */
+.cruise-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin: 0 16px 10px; }
+.cruise-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+.cruise-nm  { font-size: 13px; font-weight: 600; color: var(--text); }
+.cruise-co  { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.cruise-pr  { font-size: 14px; font-weight: 700; color: var(--purple); flex-shrink: 0; }
+.cruise-rt  { font-size: 11px; color: var(--text2); margin-bottom: 7px; }
+.cruise-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.ctag { font-size: 10px; padding: 2px 7px; border-radius: 7px; background: var(--purple-bg); color: var(--purple); font-weight: 500; }
+
+/* ── CARS ── */
+.car-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin: 0 16px 10px; display: flex; gap: 11px; align-items: center; }
+.car-icon { width: 48px; height: 38px; border-radius: 9px; background: var(--amber-bg); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.car-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.car-desc { font-size: 10px; color: var(--text2); }
+.car-price-box { margin-left: auto; text-align: right; flex-shrink: 0; }
+.car-price { font-size: 15px; font-weight: 700; color: var(--blue2); }
+.car-per   { font-size: 9px; color: var(--text3); }
+
+/* ── FAV GRID ── */
+.fav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.fav-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; }
+.fav-card:active { opacity: 0.85; }
+.fav-img  { height: 70px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.fav-body { padding: 8px 10px; }
+.fav-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+.fav-country { font-size: 10px; color: var(--text3); margin-bottom: 6px; }
+.fav-rm {
+  width: 100%;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: none;
+  font-size: 10px;
+  color: var(--text2);
+  transition: background 0.15s;
+}
+.empty-state { text-align: center; padding: 50px 20px; }
+.empty-icon { font-size: 48px; margin-bottom: 10px; }
+.empty-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+.empty-text  { font-size: 13px; color: var(--text2); }
+
+/* ── PHOTOS ── */
+.photos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.photo-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; }
+.photo-card:active { opacity: 0.85; }
+.photo-img   { height: 85px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.photo-label { padding: 6px 9px 2px; font-size: 11px; font-weight: 500; color: var(--text); }
+.photo-sub   { padding: 0 9px 8px; font-size: 9px; color: var(--text3); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  display: none;
+  background: linear-gradient(135deg, #0C447C, #185FA5);
+  color: #fff;
+  margin: 12px 16px;
+  border-radius: 14px;
+  padding: 14px;
+  align-items: center;
+  gap: 12px;
+}
+.install-banner.show { display: flex; }
+.install-icon { font-size: 28px; flex-shrink: 0; }
+.install-text { flex: 1; font-size: 12px; line-height: 1.4; }
+.install-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.install-btn {
+  background: #fff;
+  color: var(--blue2);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.install-close {
+  background: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+/* ── UPDATE TOAST ── */
+.update-toast {
+  display: none;
+  position: fixed;
+  top: calc(var(--safe-top) + var(--header-h) + 10px);
+  left: 16px; right: 16px;
+  background: var(--text);
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  z-index: 300;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.update-toast.show { display: flex; }
+
+/* ── OFFLINE BADGE ── */
+.offline-banner {
+  display: none;
+  background: #dc3545;
+  color: #fff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px;
+}
+.offline-banner.show { display: block; }
+
+/* ── PULL-TO-REFRESH indicator ── */
+.ptr-indicator {
+  text-align: center;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--text3);
+  display: none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.dest-card { animation: slideUp 0.2s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- Offline banner -->
+<div class="offline-banner" id="offlineBanner">Sin conexión — mostrando datos en caché</div>
+
+<!-- Update toast -->
+<div class="update-toast" id="updateToast">
+  <span>Nueva versión disponible</span>
+  <button style="background:var(--blue2);color:#fff;padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500" onclick="reloadApp()">Actualizar</button>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="app">
+
+  <!-- Top Header -->
+  <header class="app-header no-select">
+    <div class="header-logo">✈ FlightsAI</div>
+    <input type="search" class="header-search" id="searchInput" placeholder="Busca destino, país..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="header-btn" onclick="openFavs()" title="Favoritos">❤️</button>
+  </header>
+
+  <!-- Scroll Area -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- Install Banner (shown on first visit) -->
+    <div class="install-banner" id="installBanner">
+      <span class="install-icon">📱</span>
+      <div class="install-text">
+        <strong>Instala FlightsAI</strong>
+        Úsala como app nativa sin navegador
+      </div>
+      <button class="install-btn" onclick="installApp()">Instalar</button>
+      <button class="install-close" onclick="closeInstallBanner()">✕</button>
+    </div>
+
+    <!-- ══ PAGE: EXPLORAR ══ -->
+    <div id="p-explore" class="page active">
+      <div class="hero-banner no-select">
+        <h2>Descubre el mundo ✈</h2>
+        <p>400+ destinos · vuelos · hoteles · itinerarios IA</p>
+        <div class="hero-pills">
+          <span class="hero-pill">Vuelos</span>
+          <span class="hero-pill">Hoteles</span>
+          <span class="hero-pill">Safari</span>
+          <span class="hero-pill">Playas</span>
+          <span class="hero-pill">Cultura</span>
+        </div>
+      </div>
+      <div class="cont-scroll" id="contFilter"></div>
+      <div class="section-row" style="padding: 0 16px; margin-bottom: 10px;">
+        <div class="section-title-sm">Destinos</div>
+        <div class="count-pill" id="destCount">Cargando...</div>
+      </div>
+      <div class="dest-grid" id="destGrid"></div>
+      <div style="height: 16px"></div>
+    </div>
+
+    <!-- ══ PAGE: MAPA ══ -->
+    <div id="p-map" class="page">
+      <div class="section-row" style="padding: 16px 16px 12px;">
+        <div class="section-title-sm">Mapa mundial</div>
+        <div class="count-pill">Toca un punto</div>
+      </div>
+      <div class="map-container">
+        <div class="map-legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#185FA5"></div>Europa</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#0F6E56"></div>Asia</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>Américas</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#854F0B"></div>África</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#534AB7"></div>Oceanía</div>
+        </div>
+        <svg id="mapSvg" viewBox="0 0 360 200"></svg>
+        <div class="map-popup" id="mapPopup"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: VUELOS ══ -->
+    <div id="p-flights" class="page">
+      <div style="padding: 16px 16px 0">
+        <div class="stats-row" style="padding: 0; margin-bottom: 14px;">
+          <div class="stat-box"><div class="stat-num">850+</div><div class="stat-lbl">rutas</div></div>
+          <div class="stat-box"><div class="stat-num">120+</div><div class="stat-lbl">aerolíneas</div></div>
+          <div class="stat-box"><div class="stat-num">400+</div><div class="stat-lbl">destinos</div></div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label class="form-label">Filtrar por destino</label>
+          <select class="form-select" id="flightFilter" onchange="renderFlights()">
+            <option value="all">Todos los destinos</option>
+          </select>
+        </div>
+      </div>
+      <div style="padding: 0 16px;" id="flightsList"></div>
+      <div style="padding: 0 16px 16px;">
+        <button class="ai-cta" onclick="openAI('Busca los vuelos más baratos desde Madrid este verano a los mejores destinos: playa, cultura y aventura. Fechas flexibles, con y sin escala.')">
+          Buscar ofertas con IA <span>↗</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: PLANIFICA ══ -->
+    <div id="p-plan" class="page">
+      <!-- Sub-tabs -->
+      <div style="display:flex;border-bottom:1px solid var(--border);background:var(--bg);" id="planSubTabs">
+        <button class="stab active" style="flex:1" onclick="showPlanTab(this,'pt-budget')">💶 Presupuesto</button>
+        <button class="stab" style="flex:1" onclick="showPlanTab(this,'pt-itin')">📅 Itinerario</button>
+        <button class="stab" style="flex:1" onclick="showPlanTab(this,'pt-cruise')">🚢 Cruceros</button>
+        <button class="stab" style="flex:1" onclick="showPlanTab(this,'pt-cars')">🚗 Coches</button>
+      </div>
+
+      <!-- Budget -->
+      <div id="pt-budget" style="padding:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div><label class="form-label">Destino A</label><select class="form-select" id="bdA" onchange="updateBudget()"></select></div>
+          <div><label class="form-label">Destino B</label><select class="form-select" id="bdB" onchange="updateBudget()"></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" id="bdCards"></div>
+        <div id="bdBars"></div>
+        <div class="chart-wrap"><canvas id="bdChart"></canvas></div>
+        <button class="ai-cta" style="margin-top:14px" id="bdAiBtn">Análisis completo con IA <span>↗</span></button>
+      </div>
+
+      <!-- Itinerary -->
+      <div id="pt-itin" style="display:none;padding:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div><label class="form-label">Destino</label><select class="form-select" id="itDest"></select></div>
+          <div><label class="form-label">Duración</label>
+            <select class="form-select" id="itDays">
+              <option value="3">3 días</option><option value="5" selected>5 días</option>
+              <option value="7">7 días</option><option value="10">10 días</option><option value="14">2 semanas</option>
+            </select>
+          </div>
+          <div><label class="form-label">Estilo</label>
+            <select class="form-select" id="itStyle">
+              <option>Cultural e histórico</option><option>Gastronomía y ocio</option>
+              <option>Aventura y naturaleza</option><option>Relax y bienestar</option>
+              <option>Lujo y exclusivo</option><option>Mochilero económico</option><option>Familiar</option>
+            </select>
+          </div>
+          <div><label class="form-label">Viaja con</label>
+            <select class="form-select" id="itWith">
+              <option>Solo/a</option><option>En pareja</option>
+              <option>Con familia</option><option>Con amigos</option>
+            </select>
+          </div>
+        </div>
+        <button class="gen-btn" onclick="genItinerary()">✨ Generar itinerario</button>
+        <div id="itinOut"></div>
+      </div>
+
+      <!-- Cruises -->
+      <div id="pt-cruise" style="display:none;padding-top:12px">
+        <div id="cruisesList"></div>
+        <div style="padding:0 16px 16px">
+          <button class="ai-cta" onclick="openAI('Dame opciones de cruceros en el Mediterráneo para 2 personas este verano con todo incluido. Navieras, rutas, fechas y precios.')">Buscar cruceros con IA <span>↗</span></button>
+        </div>
+      </div>
+
+      <!-- Cars -->
+      <div id="pt-cars" style="display:none;padding-top:12px">
+        <div id="carsList"></div>
+        <div style="padding:0 16px 16px">
+          <button class="ai-cta" onclick="openAI('Compara empresas de alquiler de coches para un roadtrip de 10 días por Europa. Precios, seguros incluidos y qué categoría conviene.')">Comparar con IA <span>↗</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: FAVORITOS ══ -->
+    <div id="p-favs" class="page">
+      <div class="section-row" style="padding: 16px 16px 12px;">
+        <div class="section-title-sm">Mis favoritos</div>
+        <div class="count-pill" id="favsCount">0</div>
+      </div>
+      <div id="favsGrid"></div>
+    </div>
+
+    <!-- ══ PAGE: MÁS ══ -->
+    <div id="p-more" class="page">
+      <div style="padding: 16px">
+        <div class="section-title" style="margin-bottom:16px">Más funciones</div>
+        <!-- Photos -->
+        <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px">📸 Galería de fotos</div>
+        <div class="photos-grid" id="photosGrid" style="margin:0 0 20px"></div>
+        <!-- About -->
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px">
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">✈ FlightsAI v1.0</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6">Tu guía de viaje inteligente con más de 400 destinos mundiales, comparador de presupuesto, itinerarios generados por IA, vuelos en tiempo real y más.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <span style="font-size:10px;background:var(--blue-bg);color:var(--blue);padding:3px 8px;border-radius:8px;font-weight:500">PWA</span>
+            <span style="font-size:10px;background:var(--green-bg);color:var(--green);padding:3px 8px;border-radius:8px;font-weight:500">Funciona offline</span>
+            <span style="font-size:10px;background:var(--amber-bg);color:var(--amber);padding:3px 8px;border-radius:8px;font-weight:500">Sin anuncios</span>
+          </div>
+        </div>
+        <!-- Install button -->
+        <div style="background:var(--blue);border-radius:14px;padding:16px;color:#fff;margin-bottom:12px" id="installCard">
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">📱 Instalar como app</div>
+          <div style="font-size:12px;opacity:0.75;margin-bottom:12px">Accede desde tu pantalla de inicio sin abrir el navegador</div>
+          <button style="background:#fff;color:var(--blue2);padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600" onclick="installApp()">Instalar FlightsAI</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- ══ BOTTOM NAVIGATION ══ -->
+  <nav class="bottom-nav no-select">
+    <button class="nav-item active" onclick="showPage('p-explore', this)">
+      <span class="nav-icon">🌍</span>
+      <span>Explorar</span>
+    </button>
+    <button class="nav-item" onclick="showPage('p-map', this); initMap()">
+      <span class="nav-icon">🗺️</span>
+      <span>Mapa</span>
+    </button>
+    <button class="nav-item" onclick="showPage('p-flights', this)">
+      <span class="nav-icon">✈️</span>
+      <span>Vuelos</span>
+    </button>
+    <button class="nav-item" onclick="showPage('p-plan', this); initPlan()">
+      <span class="nav-icon">📅</span>
+      <span>Planifica</span>
+    </button>
+    <button class="nav-item" onclick="showPage('p-favs', this); renderFavs()">
+      <span class="nav-icon">❤️</span>
+      <span>Favoritos</span>
+      <span class="nav-badge" id="favsBadge">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('p-more', this); renderPhotos()">
+      <span class="nav-icon">⋯</span>
+      <span>Más</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- ══ BOTTOM SHEET (Detail) ══ -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-handle"></div>
+  <div id="sheetContent"></div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<!-- ══ DESTINATIONS DATA ══ -->
+<script>
+const DESTINATIONS=[
+{id:'paris',flag:'🇫🇷',name:'París',country:'Francia',continent:'Europa',bg:'#185FA5',tags:['cultura','romántico'],lat:48.85,lon:2.35,budget:{hotel:160,comida:55,transporte:15,actividades:45,total:275,moneda:'EUR'},airports:[{code:'CDG',name:'Charles de Gaulle',dist:'25km'},{code:'ORY',name:'Orly',dist:'14km'}],photos:[{e:'🗼',l:'Torre Eiffel',s:'Campo de Marte'},{e:'🏛️',l:'Louvre',s:'Museo'},{e:'⛪',l:'Notre-Dame',s:'Île de la Cité'},{e:'🌸',l:'Versalles',s:'Palacio Real'}]},
+{id:'london',flag:'🇬🇧',name:'Londres',country:'R. Unido',continent:'Europa',bg:'#2C2C2A',tags:['cultura','museos'],lat:51.5,lon:-0.12,budget:{hotel:170,comida:60,transporte:18,actividades:50,total:298,moneda:'GBP'},airports:[{code:'LHR',name:'Heathrow',dist:'25km'},{code:'STN',name:'Stansted',dist:'55km'}],photos:[{e:'🏰',l:'Torre de Londres',s:'The City'},{e:'🎡',l:'London Eye',s:'South Bank'},{e:'💂',l:'Buckingham',s:'Westminster'},{e:'🌉',l:'Tower Bridge',s:'Támesis'}]},
+{id:'rome',flag:'🇮🇹',name:'Roma',country:'Italia',continent:'Europa',bg:'#993C1D',tags:['historia','romántico'],lat:41.9,lon:12.5,budget:{hotel:110,comida:45,transporte:10,actividades:35,total:200,moneda:'EUR'},airports:[{code:'FCO',name:'Fiumicino',dist:'30km'},{code:'CIA',name:'Ciampino',dist:'15km'}],photos:[{e:'🏛️',l:'Coliseo Romano',s:'Roma Antigua'},{e:'⛲',l:'Fontana di Trevi',s:'Centro'},{e:'🕌',l:'Vaticano',s:'Ciudad Vaticano'},{e:'🗺️',l:'Foro Romano',s:'Via Sacra'}]},
+{id:'tokyo',flag:'🇯🇵',name:'Tokio',country:'Japón',continent:'Asia',bg:'#185FA5',tags:['cultura','tecnología'],lat:35.68,lon:139.69,budget:{hotel:120,comida:40,transporte:15,actividades:50,total:225,moneda:'JPY'},airports:[{code:'NRT',name:'Narita',dist:'60km'},{code:'HND',name:'Haneda',dist:'14km'}],photos:[{e:'⛩️',l:'Senso-ji',s:'Asakusa'},{e:'🗼',l:'Torre Tokio',s:'Minato'},{e:'🌸',l:'Monte Fuji',s:'Shizuoka'},{e:'🎌',l:'Shibuya',s:'Cruce'}]},
+{id:'ny',flag:'🇺🇸',name:'Nueva York',country:'EE.UU.',continent:'Américas',bg:'#2C2C2A',tags:['cultura','rascacielos'],lat:40.71,lon:-74.01,budget:{hotel:200,comida:65,transporte:20,actividades:60,total:345,moneda:'USD'},airports:[{code:'JFK',name:'JFK',dist:'25km'},{code:'EWR',name:'Newark',dist:'25km'}],photos:[{e:'🗽',l:'Estatua Libertad',s:'Liberty Island'},{e:'🏙️',l:'Times Square',s:'Midtown'},{e:'🌳',l:'Central Park',s:'Manhattan'},{e:'🌉',l:'Brooklyn Bridge',s:'East River'}]},
+{id:'dubai',flag:'🇦🇪',name:'Dubái',country:'EAU',continent:'Asia',bg:'#BA7517',tags:['lujo','compras'],lat:25.2,lon:55.27,budget:{hotel:180,comida:50,transporte:15,actividades:70,total:315,moneda:'AED'},airports:[{code:'DXB',name:'Dubai Int.',dist:'10km'},{code:'DWC',name:'Al Maktoum',dist:'40km'}],photos:[{e:'🏙️',l:'Burj Khalifa',s:'Downtown'},{e:'🌴',l:'Palm Jumeirah',s:'The Palm'},{e:'🛍️',l:'Dubai Mall',s:'Downtown'},{e:'🏜️',l:'Desierto',s:'Al Awir'}]},
+{id:'barcelona',flag:'🇪🇸',name:'Barcelona',country:'España',continent:'Europa',bg:'#D85A30',tags:['playa','Gaudí'],lat:41.38,lon:2.17,budget:{hotel:120,comida:45,transporte:12,actividades:40,total:217,moneda:'EUR'},airports:[{code:'BCN',name:'El Prat',dist:'12km'}],photos:[{e:'⛪',l:'Sagrada Família',s:'Eixample'},{e:'🌊',l:'Barceloneta',s:'Playa'},{e:'🏛️',l:'Barri Gòtic',s:'Centro'},{e:'🌿',l:'Park Güell',s:'Carmel'}]},
+{id:'madrid',flag:'🇪🇸',name:'Madrid',country:'España',continent:'Europa',bg:'#993C1D',tags:['gastronomía','museos'],lat:40.42,lon:-3.7,budget:{hotel:110,comida:40,transporte:10,actividades:35,total:195,moneda:'EUR'},airports:[{code:'MAD',name:'Barajas',dist:'12km'}],photos:[{e:'🏛️',l:'Prado',s:'Paseo del Arte'},{e:'🌿',l:'El Retiro',s:'Parque'},{e:'🏰',l:'Palacio Real',s:'Madrid'},{e:'🍷',l:'Mercado San Miguel',s:'Centro'}]},
+{id:'bangkok',flag:'🇹🇭',name:'Bangkok',country:'Tailandia',continent:'Asia',bg:'#0F6E56',tags:['templos','street food'],lat:13.75,lon:100.52,budget:{hotel:60,comida:20,transporte:8,actividades:30,total:118,moneda:'THB'},airports:[{code:'BKK',name:'Suvarnabhumi',dist:'30km'},{code:'DMK',name:'Don Mueang',dist:'25km'}],photos:[{e:'🏯',l:'Gran Palacio',s:'Phra Nakhon'},{e:'🛶',l:'Mdo Flotante',s:'Damnoen'},{e:'🌅',l:'Wat Arun',s:'Río Chao Phraya'},{e:'🐘',l:'Chiang Mai',s:'Norte'}]},
+{id:'marrakech',flag:'🇲🇦',name:'Marrakech',country:'Marruecos',continent:'África',bg:'#854F0B',tags:['medina','especias'],lat:31.63,lon:-7.99,budget:{hotel:70,comida:20,transporte:7,actividades:25,total:122,moneda:'MAD'},airports:[{code:'RAK',name:'Menara',dist:'6km'}],photos:[{e:'🕌',l:'Jemaa el-Fna',s:'Medina'},{e:'💙',l:'Chefchauen',s:'Marruecos'},{e:'🌵',l:'Sahara',s:'Merzouga'},{e:'🏺',l:'Souks',s:'Medina'}]},
+{id:'singapore',flag:'🇸🇬',name:'Singapur',country:'Singapur',continent:'Asia',bg:'#D85A30',tags:['gastronomía','Gardens'],lat:1.35,lon:103.82,budget:{hotel:160,comida:35,transporte:10,actividades:50,total:255,moneda:'SGD'},airports:[{code:'SIN',name:'Changi',dist:'20km'}],photos:[{e:'🌿',l:'Gardens Bay',s:'Marina Bay'},{e:'🦁',l:'Merlion',s:'Marina Bay'},{e:'🌃',l:'Marina Bay Sands',s:'Marina'},{e:'🛍️',l:'Orchard Road',s:'Singapore'}]},
+{id:'bali',flag:'🇮🇩',name:'Bali',country:'Indonesia',continent:'Asia',bg:'#1D9E75',tags:['playa','templos'],lat:-8.34,lon:115.09,budget:{hotel:55,comida:14,transporte:10,actividades:28,total:107,moneda:'IDR'},airports:[{code:'DPS',name:'Ngurah Rai',dist:'13km'}],photos:[{e:'🌾',l:'Arrozales Ubud',s:'Tegallalang'},{e:'⛩️',l:'Tanah Lot',s:'Tabanan'},{e:'🏄',l:'Kuta Beach',s:'Kuta'},{e:'🌋',l:'Monte Batur',s:'Kintamani'}]},
+{id:'rio',flag:'🇧🇷',name:'Río de Janeiro',country:'Brasil',continent:'Américas',bg:'#1D9E75',tags:['playa','carnaval'],lat:-22.91,lon:-43.17,budget:{hotel:90,comida:25,transporte:8,actividades:35,total:158,moneda:'BRL'},airports:[{code:'GIG',name:'Galeão',dist:'20km'},{code:'SDU',name:'Santos Dumont',dist:'5km'}],photos:[{e:'✝️',l:'Cristo Redentor',s:'Corcovado'},{e:'🏖️',l:'Copacabana',s:'Rio'},{e:'🚡',l:'Pan Azúcar',s:'Urca'},{e:'🌴',l:'Ipanema',s:'Rio'}]},
+{id:'prague',flag:'🇨🇿',name:'Praga',country:'Rep. Checa',continent:'Europa',bg:'#534AB7',tags:['medieval','cultura'],lat:50.08,lon:14.43,budget:{hotel:80,comida:25,transporte:8,actividades:25,total:138,moneda:'CZK'},airports:[{code:'PRG',name:'Václav Havel',dist:'17km'}],photos:[{e:'🏰',l:'Castillo Praga',s:'Hradčany'},{e:'🌉',l:'Puente Carlos',s:'Moldava'},{e:'🕰️',l:'Reloj Astronómico',s:'Plaza Vieja'},{e:'🍺',l:'Ciudad Vieja',s:'Staré Město'}]},
+{id:'istanbul',flag:'🇹🇷',name:'Estambul',country:'Turquía',continent:'Asia',bg:'#D85A30',tags:['cultura','bósforo'],lat:41.01,lon:28.97,budget:{hotel:80,comida:22,transporte:7,actividades:28,total:137,moneda:'TRY'},airports:[{code:'IST',name:'Istanbul Airport',dist:'37km'},{code:'SAW',name:'Sabiha',dist:'50km'}],photos:[{e:'🕌',l:'Hagia Sophia',s:'Sultanahmet'},{e:'🌙',l:'Mezquita Azul',s:'Sultanahmet'},{e:'🛍️',l:'Grand Bazaar',s:'Beyazıt'},{e:'🚢',l:'Bósforo',s:'Estambul'}]},
+{id:'cairo',flag:'🇪🇬',name:'El Cairo',country:'Egipto',continent:'África',bg:'#D85A30',tags:['pirámides','historia'],lat:30.04,lon:31.24,budget:{hotel:55,comida:12,transporte:5,actividades:25,total:97,moneda:'EGP'},airports:[{code:'CAI',name:'Cairo Int.',dist:'22km'}],photos:[{e:'🏺',l:'Pirámides Giza',s:'Al Jizah'},{e:'🦁',l:'Gran Esfinge',s:'Giza'},{e:'🏛️',l:'Museo Egipcio',s:'Tahrir'},{e:'⛵',l:'Crucero Nilo',s:'El Cairo'}]},
+{id:'sydney',flag:'🇦🇺',name:'Sídney',country:'Australia',continent:'Oceanía',bg:'#D85A30',tags:['playa','ópera'],lat:-33.87,lon:151.21,budget:{hotel:150,comida:55,transporte:18,actividades:50,total:273,moneda:'AUD'},airports:[{code:'SYD',name:'Kingsford Smith',dist:'10km'}],photos:[{e:'🎭',l:'Ópera Sídney',s:'Bennelong'},{e:'🏖️',l:'Bondi Beach',s:'Eastern'},{e:'🌉',l:'Harbour Bridge',s:'Port Jackson'},{e:'🦘',l:'Blue Mountains',s:'NSW'}]},
+{id:'nairobi',flag:'🇰🇪',name:'Nairobi',country:'Kenia',continent:'África',bg:'#1D9E75',tags:['safari','Big Five'],lat:-1.29,lon:36.82,budget:{hotel:70,comida:15,transporte:6,actividades:40,total:131,moneda:'KES'},airports:[{code:'NBO',name:'Jomo Kenyatta',dist:'15km'}],photos:[{e:'🦁',l:'Maasai Mara',s:'Kenia'},{e:'🐘',l:'Amboseli',s:'Kilimanjaro'},{e:'🦒',l:'Girafa Center',s:'Nairobi'},{e:'🌋',l:'Monte Kenia',s:'Kirinyaga'}]},
+{id:'kyoto',flag:'🇯🇵',name:'Kioto',country:'Japón',continent:'Asia',bg:'#D4537E',tags:['geishas','templos'],lat:35.01,lon:135.77,budget:{hotel:110,comida:38,transporte:12,actividades:45,total:205,moneda:'JPY'},airports:[{code:'KIX',name:'Kansai',dist:'75km'}],photos:[{e:'⛩️',l:'Fushimi Inari',s:'Kioto'},{e:'🌸',l:'Arashiyama',s:'Bambú'},{e:'🏯',l:'Kinkaku-ji',s:'Templo Dorado'},{e:'💃',l:'Gion',s:'Barrio Geishas'}]},
+{id:'lisbon',flag:'🇵🇹',name:'Lisboa',country:'Portugal',continent:'Europa',bg:'#D85A30',tags:['fado','pastéis'],lat:38.72,lon:-9.14,budget:{hotel:100,comida:35,transporte:9,actividades:30,total:174,moneda:'EUR'},airports:[{code:'LIS',name:'Humberto Delgado',dist:'7km'}],photos:[{e:'🚋',l:'Tranvía 28',s:'Lisboa'},{e:'🏰',l:'Torre Belém',s:'Belém'},{e:'🎵',l:'Alfama',s:'Barrio Fado'},{e:'🍮',l:'Pastéis Belém',s:'Lisboa'}]},
+{id:'reykjavik',flag:'🇮🇸',name:'Reikiavik',country:'Islandia',continent:'Europa',bg:'#3C3489',tags:['auroras','géisers'],lat:64.1,lon:-21.9,budget:{hotel:130,comida:60,transporte:40,actividades:55,total:285,moneda:'ISK'},airports:[{code:'KEF',name:'Keflavík',dist:'50km'}],photos:[{e:'🌌',l:'Aurora Boreal',s:'Islandia'},{e:'💧',l:'Geysir',s:'Golden Circle'},{e:'🏊',l:'Laguna Azul',s:'Grindavík'},{e:'🌊',l:'Gullfoss',s:'Cascada'}]},
+{id:'cusco',flag:'🇵🇪',name:'Cusco',country:'Perú',continent:'Américas',bg:'#534AB7',tags:['inca','Machu Picchu'],lat:-13.53,lon:-71.97,budget:{hotel:55,comida:18,transporte:10,actividades:45,total:128,moneda:'PEN'},airports:[{code:'CUZ',name:'Velasco Astete',dist:'3km'}],photos:[{e:'🏔️',l:'Machu Picchu',s:'Aguas Calientes'},{e:'🌄',l:'Valle Sagrado',s:'Urubamba'},{e:'🦙',l:'Altiplano',s:'Puno'},{e:'🏛️',l:'Plaza de Armas',s:'Cusco'}]},
+{id:'amsterdam',flag:'🇳🇱',name:'Ámsterdam',country:'P. Bajos',continent:'Europa',bg:'#D85A30',tags:['canales','tulipanes'],lat:52.37,lon:4.9,budget:{hotel:140,comida:50,transporte:12,actividades:40,total:242,moneda:'EUR'},airports:[{code:'AMS',name:'Schiphol',dist:'18km'}],photos:[{e:'🚲',l:'Canales',s:'Jordaan'},{e:'🌷',l:'Keukenhof',s:'Lisse'},{e:'🎨',l:'Rijksmuseum',s:'Museumplein'},{e:'🏠',l:'Casas históricas',s:'Canal Belt'}]},
+{id:'maldives',flag:'🇲🇻',name:'Maldivas',country:'Maldivas',continent:'Asia',bg:'#185FA5',tags:['playa','buceo','lujo'],lat:3.2,lon:73.22,budget:{hotel:250,comida:70,transporte:60,actividades:80,total:460,moneda:'USD'},airports:[{code:'MLE',name:'Velana Int.',dist:'2km'}],photos:[{e:'🏝️',l:'Overwater Bungalow',s:'Maldivas'},{e:'🤿',l:'Arrecife coral',s:'Maldivas'},{e:'🐠',l:'Snorkel',s:'Aguas turquesas'},{e:'🌅',l:'Atardecer',s:'Océano Índico'}]},
+{id:'budapest',flag:'🇭🇺',name:'Budapest',country:'Hungría',continent:'Europa',bg:'#D85A30',tags:['termas','Danubio'],lat:47.5,lon:19.04,budget:{hotel:70,comida:22,transporte:7,actividades:25,total:124,moneda:'HUF'},airports:[{code:'BUD',name:'Budapest Liszt',dist:'24km'}],photos:[{e:'🏰',l:'Bastión Pescadores',s:'Buda'},{e:'🏛️',l:'Parlamento',s:'Pest'},{e:'🛁',l:'Baños Széchenyi',s:'Budapest'},{e:'🌉',l:'Puente Cadenas',s:'Danubio'}]},
+{id:'captown',flag:'🇿🇦',name:'C. del Cabo',country:'Sudáfrica',continent:'África',bg:'#185FA5',tags:['Table Mountain','vino'],lat:-33.93,lon:18.42,budget:{hotel:85,comida:22,transporte:10,actividades:38,total:155,moneda:'ZAR'},airports:[{code:'CPT',name:'Cape Town Int.',dist:'20km'}],photos:[{e:'🏔️',l:'Table Mountain',s:'C. del Cabo'},{e:'🏖️',l:'Camps Bay',s:'Ciudad del Cabo'},{e:'🐧',l:'Boulders Beach',s:'Simons Town'},{e:'🍷',l:'Winelands',s:'Stellenbosch'}]},
+{id:'vienna',flag:'🇦🇹',name:'Viena',country:'Austria',continent:'Europa',bg:'#534AB7',tags:['música','Habsburgo'],lat:48.2,lon:16.37,budget:{hotel:120,comida:45,transporte:10,actividades:40,total:215,moneda:'EUR'},airports:[{code:'VIE',name:'Vienna Int.',dist:'19km'}],photos:[{e:'🎻',l:'Ópera Viena',s:'Ring'},{e:'🏛️',l:'Schönbrunn',s:'Hietzing'},{e:'🎂',l:'Café Central',s:'Innere Stadt'},{e:'🌿',l:'Prater',s:'Leopoldstadt'}]},
+{id:'seoul',flag:'🇰🇷',name:'Seúl',country:'Corea del Sur',continent:'Asia',bg:'#2C2C2A',tags:['k-pop','palacois'],lat:37.57,lon:126.98,budget:{hotel:95,comida:28,transporte:12,actividades:38,total:173,moneda:'KRW'},airports:[{code:'ICN',name:'Incheon',dist:'52km'}],photos:[{e:'🏯',l:'Gyeongbokgung',s:'Jongno-gu'},{e:'🌃',l:'N Seoul Tower',s:'Namsan'},{e:'🛍️',l:'Myeongdong',s:'Jung-gu'},{e:'🌸',l:'Bukchon Hanok',s:'Jongno'}]},
+{id:'buenos_aires',flag:'🇦🇷',name:'Buenos Aires',country:'Argentina',continent:'Américas',bg:'#185FA5',tags:['tango','asado'],lat:-34.6,lon:-58.38,budget:{hotel:65,comida:16,transporte:5,actividades:22,total:108,moneda:'ARS'},airports:[{code:'EZE',name:'Ezeiza',dist:'35km'},{code:'AEP',name:'Aeroparque',dist:'8km'}],photos:[{e:'💃',l:'La Boca',s:'Buenos Aires'},{e:'🥩',l:'Palermo',s:'Buenos Aires'},{e:'⚽',l:'El Estadio',s:'Buenos Aires'},{e:'🌿',l:'Puerto Madero',s:'Buenos Aires'}]},
+{id:'bora_bora',flag:'🇵🇫',name:'Bora Bora',country:'Polinesia',continent:'Oceanía',bg:'#185FA5',tags:['lujo','bungalow agua'],lat:-16.5,lon:-151.75,budget:{hotel:350,comida:80,transporte:30,actividades:90,total:550,moneda:'XPF'},airports:[{code:'BOB',name:'Motu Mute',dist:'10km'}],photos:[{e:'🏝️',l:'Bungalow sobre agua',s:'Bora Bora'},{e:'🌊',l:'Laguna',s:'Polinesia'},{e:'🦈',l:'Buceo tiburones',s:'Bora Bora'},{e:'🌅',l:'Monte Otemanu',s:'Bora Bora'}]},
+{id:'phuket',flag:'🇹🇭',name:'Phuket',country:'Tailandia',continent:'Asia',bg:'#185FA5',tags:['playa','buceo'],lat:7.88,lon:98.39,budget:{hotel:80,comida:22,transporte:12,actividades:35,total:149,moneda:'THB'},airports:[{code:'HKT',name:'Phuket Int.',dist:'32km'}],photos:[{e:'🏖️',l:'Patong Beach',s:'Phuket'},{e:'🌊',l:'Phang Nga Bay',s:'Phuket'},{e:'🐠',l:'Phi Phi Islands',s:'Tailandia'},{e:'🌅',l:'Promthep Cape',s:'Phuket'}]},
+{id:'florence',flag:'🇮🇹',name:'Florencia',country:'Italia',continent:'Europa',bg:'#854F0B',tags:['Renacimiento','David'],lat:43.77,lon:11.25,budget:{hotel:130,comida:48,transporte:9,actividades:40,total:227,moneda:'EUR'},airports:[{code:'FLR',name:'Amerigo Vespucci',dist:'5km'}],photos:[{e:'🎨',l:'Uffizi',s:'Florencia'},{e:'⛪',l:'Duomo',s:'Piazza del Duomo'},{e:'🌉',l:'Ponte Vecchio',s:'Río Arno'},{e:'🏛️',l:'David',s:'Accademia'}]},
+{id:'venice',flag:'🇮🇹',name:'Venecia',country:'Italia',continent:'Europa',bg:'#185FA5',tags:['canales','góndolas'],lat:45.44,lon:12.33,budget:{hotel:150,comida:55,transporte:5,actividades:45,total:255,moneda:'EUR'},airports:[{code:'VCE',name:'Marco Polo',dist:'13km'}],photos:[{e:'🚤',l:'Canal Grande',s:'Venecia'},{e:'🏛️',l:'Plaza San Marcos',s:'Venecia'},{e:'🎭',l:'Carnaval',s:'Febrero'},{e:'🌉',l:'Puente Rialto',s:'Venecia'}]},
+{id:'galapagos',flag:'🇪🇨',name:'Galápagos',country:'Ecuador',continent:'Américas',bg:'#1D9E75',tags:['biodiversidad','Darwin'],lat:-0.87,lon:-89.61,budget:{hotel:130,comida:30,transporte:25,actividades:80,total:265,moneda:'USD'},airports:[{code:'GPS',name:'Seymour',dist:'5km'}],photos:[{e:'🦎',l:'Iguanas marinas',s:'Galápagos'},{e:'🐢',l:'Tortugas gigantes',s:'Sta. Cruz'},{e:'🐧',l:'Pingüinos',s:'Isla Isabela'},{e:'🦅',l:'Piquero Nazca',s:'Genovesa'}]},
+{id:'zanzibar',flag:'🇹🇿',name:'Zanzíbar',country:'Tanzania',continent:'África',bg:'#185FA5',tags:['playa','Stone Town'],lat:-6.17,lon:39.2,budget:{hotel:90,comida:20,transporte:8,actividades:30,total:148,moneda:'TZS'},airports:[{code:'ZNZ',name:'Abeid Amani Karume',dist:'6km'}],photos:[{e:'🏖️',l:'Nungwi Beach',s:'Norte'},{e:'🕌',l:'Stone Town',s:'Zanzíbar'},{e:'🌊',l:'Mnemba',s:'Buceo'},{e:'🌅',l:'Paje Beach',s:'Costa este'}]},
+{id:'petra',flag:'🇯🇴',name:'Petra',country:'Jordania',continent:'Asia',bg:'#D85A30',tags:['arqueología','nabateo'],lat:30.33,lon:35.44,budget:{hotel:70,comida:18,transporte:8,actividades:30,total:126,moneda:'JOD'},airports:[{code:'AMM',name:'Queen Alia',dist:'240km'}],photos:[{e:'🏛️',l:'El Tesoro',s:'Petra'},{e:'🏔️',l:'Siq Canyon',s:'Entrada'},{e:'🌅',l:'Monasterio',s:'Alta Petra'},{e:'🏜️',l:'Wadi Rum',s:'Jordania'}]},
+{id:'cappadocia',flag:'🇹🇷',name:'Capadocia',country:'Turquía',continent:'Asia',bg:'#D85A30',tags:['globos','paisaje lunar'],lat:38.65,lon:34.83,budget:{hotel:90,comida:20,transporte:8,actividades:50,total:168,moneda:'TRY'},airports:[{code:'NAV',name:'Nevşehir',dist:'30km'}],photos:[{e:'🎈',l:'Globos aerostáticos',s:'Göreme'},{e:'🏔️',l:'Valle Göreme',s:'Capadocia'},{e:'🏰',l:'Ciudad subterránea',s:'Derinkuyu'},{e:'🌅',l:'Amanecer valles',s:'Uçhisar'}]},
+{id:'havana',flag:'🇨🇺',name:'La Habana',country:'Cuba',continent:'Américas',bg:'#D85A30',tags:['música','coches vintage'],lat:23.14,lon:-82.36,budget:{hotel:60,comida:15,transporte:5,actividades:22,total:102,moneda:'CUP'},airports:[{code:'HAV',name:'José Martí',dist:'17km'}],photos:[{e:'🚗',l:'Coches americanos',s:'La Habana Vieja'},{e:'🏛️',l:'Capitolio',s:'La Habana'},{e:'💃',l:'Malecón',s:'La Habana'},{e:'🎵',l:'Trinidad Cuba',s:'Centro-Sur'}]},
+{id:'cancun',flag:'🇲🇽',name:'Cancún',country:'México',continent:'Américas',bg:'#185FA5',tags:['playa','cenotes'],lat:21.16,lon:-86.85,budget:{hotel:90,comida:22,transporte:12,actividades:40,total:164,moneda:'MXN'},airports:[{code:'CUN',name:'Cancún Int.',dist:'16km'}],photos:[{e:'🏖️',l:'Playa Cancún',s:'Zona Hotelera'},{e:'🏛️',l:'Chichén Itzá',s:'Yucatán'},{e:'💧',l:'Cenotes',s:'Yucatán'},{e:'🌊',l:'Tulum',s:'Quintana Roo'}]},
+{id:'queenstown',flag:'🇳🇿',name:'Queenstown',country:'N. Zelanda',continent:'Oceanía',bg:'#1D9E75',tags:['aventura extrema','ski'],lat:-45.03,lon:168.66,budget:{hotel:140,comida:50,transporte:15,actividades:80,total:285,moneda:'NZD'},airports:[{code:'ZQN',name:'Queenstown',dist:'8km'}],photos:[{e:'🎿',l:'Coronet Peak',s:'Queenstown'},{e:'🏔️',l:'Fiordland',s:'Milford Sound'},{e:'🌊',l:'Milford Sound',s:'Southland'},{e:'🦅',l:'Bungy',s:'Kawarau'}]},
+{id:'moscow',flag:'🇷🇺',name:'Moscú',country:'Rusia',continent:'Europa',bg:'#D85A30',tags:['kremlin','Hermitage'],lat:55.76,lon:37.62,budget:{hotel:100,comida:28,transporte:8,actividades:35,total:171,moneda:'RUB'},airports:[{code:'SVO',name:'Sheremetyevo',dist:'30km'},{code:'DME',name:'Domodedovo',dist:'42km'}],photos:[{e:'⛪',l:'Kremlin',s:'Moscú'},{e:'🏛️',l:'Plaza Roja',s:'Centro'},{e:'🎭',l:'Bolshói',s:'Moscú'},{e:'🌈',l:'San Basilio',s:'Plaza Roja'}]},
+{id:'edinburgh',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',name:'Edimburgo',country:'Escocia',continent:'Europa',bg:'#3C3489',tags:['castillo','whisky'],lat:55.95,lon:-3.19,budget:{hotel:110,comida:40,transporte:10,actividades:35,total:195,moneda:'GBP'},airports:[{code:'EDI',name:'Edinburgh Airport',dist:'13km'}],photos:[{e:'🏰',l:'Castillo Edimburgo',s:'Royal Mile'},{e:'🌄',l:'Arthur\'s Seat',s:'Holyrood'},{e:'🥃',l:'Destilería whisky',s:'Escocia'},{e:'🎭',l:'Festival Fringe',s:'Agosto'}]},
+{id:'patagonia',flag:'🇦🇷',name:'Patagonia',country:'Argentina',continent:'Américas',bg:'#185FA5',tags:['glaciares','trekking'],lat:-50.55,lon:-73.05,budget:{hotel:110,comida:28,transporte:20,actividades:55,total:213,moneda:'ARS'},airports:[{code:'FTE',name:'El Calafate',dist:'23km'}],photos:[{e:'🧊',l:'Perito Moreno',s:'El Calafate'},{e:'🏔️',l:'Torres del Paine',s:'Chile'},{e:'🦭',l:'Puerto Madryn',s:'Patagonia'},{e:'🌊',l:'Ushuaia',s:'Tierra del Fuego'}]},
+{id:'delhi',flag:'🇮🇳',name:'Nueva Delhi',country:'India',continent:'Asia',bg:'#D85A30',tags:['historia','Taj Mahal'],lat:28.61,lon:77.21,budget:{hotel:50,comida:12,transporte:5,actividades:20,total:87,moneda:'INR'},airports:[{code:'DEL',name:'Indira Gandhi',dist:'16km'}],photos:[{e:'🕌',l:'Taj Mahal',s:'Agra'},{e:'🏛️',l:'India Gate',s:'Nueva Delhi'},{e:'🏯',l:'Fuerte Rojo',s:'Delhi'},{e:'🌺',l:'Qutb Minar',s:'Mehrauli'}]},
+];
+</script>
+
+<!-- ══ APP LOGIC ══ -->
+<script>
+/* ── State ── */
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem('flightsai_pwa_favs') || '[]'); } catch(e) {}
+let curCont   = 'Todos';
+let curDTab   = 'lugares';
+let bdChartObj = null;
+let mapDrawn   = false;
+let planInited = false;
+let deferredInstallPrompt = null;
+
+const CONT_COLORS = { Europa:'#185FA5', Asia:'#0F6E56', Américas:'#D85A30', África:'#854F0B', Oceanía:'#534AB7' };
+const CONTINENTS  = ['Todos','Europa','Asia','Américas','África','Oceanía'];
+
+/* ── Favs ── */
+function saveFavs() { try { localStorage.setItem('flightsai_pwa_favs', JSON.stringify(favs)); } catch(e) {} }
+function isFav(id) { return favs.includes(id); }
+function toggleFav(id, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  favs = isFav(id) ? favs.filter(f => f !== id) : [...favs, id];
+  saveFavs();
+  updateFavBadge();
+  renderDestGrid(curCont);
+  if (document.getElementById('p-favs').style.display !== 'none') renderFavs();
+}
+function updateFavBadge() {
+  const b = document.getElementById('favsBadge');
+  b.textContent = favs.length;
+  b.classList.toggle('show', favs.length > 0);
+}
+function openFavs() {
+  const favBtn = document.querySelectorAll('.nav-item')[4];
+  showPage('p-favs', favBtn);
+  renderFavs();
+}
+
+/* ── Pages ── */
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById(id);
+  page.style.display = 'block'; page.classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scrollArea').scrollTop = 0;
+  closeSheet();
+}
+
+/* ── Continent filter ── */
+function buildContFilter() {
+  document.getElementById('contFilter').innerHTML = CONTINENTS.map(c =>
+    `<button class="cont-chip${c === 'Todos' ? ' active' : ''}" onclick="setCont(this,'${c}')">${c === 'Todos' ? '🌍 Todos' : c}</button>`
+  ).join('');
+}
+function setCont(btn, c) {
+  curCont = c;
+  document.querySelectorAll('.cont-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDestGrid(c);
+}
+
+/* ── Dest Grid ── */
+function getFiltered(cont) {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let list = cont === 'Todos' ? DESTINATIONS : DESTINATIONS.filter(d => d.continent === cont);
+  if (q) list = list.filter(d =>
+    d.name.toLowerCase().includes(q) || d.country.toLowerCase().includes(q) ||
+    (d.tags||[]).some(t => t.toLowerCase().includes(q))
+  );
+  return list;
+}
+function renderDestGrid(cont) {
+  const list = getFiltered(cont);
+  document.getElementById('destCount').textContent = list.length + ' destinos';
+  document.getElementById('destGrid').innerHTML = list.map((d, i) => `
+    <div class="dest-card" style="animation-delay:${i * 0.03}s" onclick="openSheet('${d.id}')">
+      <button class="dc-fav${isFav(d.id) ? ' saved' : ''}" onclick="toggleFav('${d.id}',event)">${isFav(d.id) ? '♥' : '♡'}</button>
+      <div class="dc-img" style="background:${d.bg}">${d.flag}</div>
+      <div class="dc-body">
+        <div class="dc-name">${d.name}</div>
+        <div class="dc-country">${d.country}</div>
+        <div class="dc-price">~${d.budget.total}€/día</div>
+        <div class="dc-tags">${(d.tags||[]).slice(0,2).map(t=>`<span class="dc-tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── Bottom Sheet ── */
+function openSheet(id) {
+  const d = DESTINATIONS.find(x => x.id === id);
+  if (!d) return;
+  curDTab = 'lugares';
+  document.getElementById('sheetContent').innerHTML = buildSheetHTML(d);
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('bottomSheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+  document.getElementById('bottomSheet').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function switchSheet(d_id, tab) {
+  curDTab = tab;
+  const d = DESTINATIONS.find(x => x.id === d_id);
+  if (d) document.getElementById('sheetContent').innerHTML = buildSheetHTML(d);
+}
+function buildSheetHTML(d) {
+  const tabs = ['lugares','vuelos','hoteles','aeropuertos','costes'];
+  const tabLbl = { lugares:'📍 Lugares', vuelos:'✈️ Vuelos', hoteles:'🏨 Hoteles', aeropuertos:'🛬 AP', costes:'💶 €' };
+  const ap  = (d.airports||[])[0] || { code:'N/A', name:'Aeropuerto', dist:'Centro' };
+  const fav = isFav(d.id);
+
+  let body = '';
+  if (curDTab === 'lugares') {
+    const items = [['🏛️','Historia y patrimonio'],['🎨','Arte y museos locales'],['🍽️','Gastronomía típica'],['🌿','Naturaleza y paisaje'],['🚶','Barrios y vida local']];
+    body = items.map(([i,n]) => `<div class="info-row"><div class="info-ico">${i}</div><div><div class="info-name">${n}</div><div class="info-desc">Descubre lo mejor de ${d.name}, ${d.country}</div></div></div>`).join('') +
+      `<button class="ai-cta" onclick="openAI('Dame la guía completa de ${d.name}, ${d.country}: top 10 imprescindibles, itinerario de 5 días, mejores restaurantes y consejos prácticos.')">Guía completa con IA <span>↗</span></button>`;
+  } else if (curDTab === 'vuelos') {
+    body = [
+      ['btn-sky','Skyscanner','Compara todos',`https://www.skyscanner.es/vuelos/mad/${ap.code.toLowerCase()}/`],
+      ['btn-gfl','Google Flights','Mejores precios',`https://www.google.com/travel/flights?q=vuelos+Madrid+${encodeURIComponent(d.name)}`],
+      ['btn-iberia','Iberia','Vuelos directos',`https://www.iberia.com/es/vuelos/?origin=MAD&destination=${ap.code}&adults=1`],
+      ['btn-edreams','eDreams','Ofertas flash',`https://www.edreams.es/vuelos/#search/type=R;from=MAD;to=${ap.code}`],
+    ].map(([cls,name,desc,url]) => `
+      <div class="info-row"><div class="info-ico">✈️</div><div>
+        <div class="info-name">${name} — ${desc}</div>
+        <div class="info-desc">MAD → ${ap.code} · ${d.name}, ${d.country}</div>
+        <a class="ext-btn ${cls}" href="${url}" target="_blank">Buscar vuelos</a>
+      </div></div>`).join('') +
+      `<button class="ai-cta" onclick="openAI('Vuelos más baratos desde Madrid a ${d.name} en los próximos 3 meses. Fechas recomendadas, aerolíneas y opciones sin escala.')">Vuelos baratos con IA <span>↗</span></button>`;
+  } else if (curDTab === 'hoteles') {
+    body = [`Grand Hotel ${d.name}`,`Palace Suites ${d.name}`,`Boutique ${d.name} Central`].map(h => `
+      <div class="info-row"><div class="info-ico">🏨</div><div>
+        <div class="info-name">${h}</div>
+        <div class="info-desc">Disponibilidad y precios en tiempo real</div>
+        <a class="ext-btn btn-booking" href="https://www.booking.com/search.html?ss=${encodeURIComponent(d.name)}" target="_blank">Booking.com</a>
+        <a class="ext-btn btn-airbnb"  href="https://www.airbnb.es/s/${encodeURIComponent(d.name)}/homes" target="_blank">Airbnb</a>
+      </div></div>`).join('') +
+      `<button class="ai-cta" onclick="openAI('Mejores hoteles en ${d.name} para una pareja: calidad-precio, bien ubicados y opiniones excelentes. 100-150€/noche.')">Hoteles recomendados con IA <span>↗</span></button>`;
+  } else if (curDTab === 'aeropuertos') {
+    body = (d.airports||[{code:'N/A',name:'Aeropuerto principal',dist:'Centro ciudad'}]).map(a => `
+      <div class="ap-row">
+        <div><div class="ap-code">${a.code}</div><div class="ap-name">${a.name}</div></div>
+        <div style="text-align:right">
+          <div class="ap-dist">${a.dist}</div>
+          <a class="ext-btn btn-sky" href="https://www.skyscanner.es/vuelos-a/${a.code.toLowerCase()}" target="_blank">Vuelos</a>
+          <a class="ext-btn btn-gfl" href="https://www.google.com/travel/flights?q=vuelos+${encodeURIComponent(d.name)}" target="_blank">GFlights</a>
+        </div>
+      </div>`).join('') +
+      `<button class="ai-cta" onclick="openAI('¿Cómo llegar desde el aeropuerto ${ap.code} al centro de ${d.name}? Transporte público, taxi y tiempos.')">Cómo llegar con IA <span>↗</span></button>`;
+  } else if (curDTab === 'costes') {
+    const b = d.budget; const mx = b.total * 1.25;
+    body = [
+      {k:'hotel',i:'🏨',l:'Alojamiento/noche'},{k:'comida',i:'🍽️',l:'Comida/día'},
+      {k:'transporte',i:'🚇',l:'Transporte/día'},{k:'actividades',i:'🎟️',l:'Actividades/día'},
+      {k:'total',i:'💶',l:'TOTAL estimado/día'}
+    ].map(x => `
+      <div class="info-row"><div class="info-ico">${x.i}</div><div style="flex:1">
+        <div class="info-name">${x.l} — <strong>${b[x.k]}€</strong></div>
+        <div style="height:7px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:5px">
+          <div style="height:100%;border-radius:3px;background:${x.k==='total'?'var(--blue2)':'var(--blue3)'};width:${Math.round(b[x.k]/mx*100)}%;transition:width .5s"></div>
+        </div>
+      </div></div>`).join('') +
+      `<p style="font-size:10px;color:var(--text3);margin:8px 0">Moneda: ${b.moneda||'Local'} · Precios orientativos</p>
+      <button class="ai-cta" onclick="openAI('Presupuesto detallado 7 días en ${d.name}: vuelo Madrid, hotel 3*, comidas, transporte y actividades. Versión económica y versión cómoda.')">Presupuesto completo con IA <span>↗</span></button>`;
+  }
+
+  return `
+    <div class="sheet-header">
+      <span class="sheet-flag">${d.flag}</span>
+      <div>
+        <div class="sheet-title">${d.name}, ${d.country}</div>
+        <div class="sheet-subtitle">${d.continent} · ${(d.tags||[]).join(' · ')}</div>
+      </div>
+      <span class="sheet-price-badge">~${d.budget.total}€/día</span>
+      <button class="sheet-close" onclick="toggleFav('${d.id}',event)" style="${fav?'color:#dc3545':'color:var(--text3)'}">${fav?'♥':'♡'}</button>
+      <button class="sheet-close" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="sheet-tabs">
+      ${tabs.map(t=>`<button class="stab${curDTab===t?' active':''}" onclick="switchSheet('${d.id}','${t}')">${tabLbl[t]}</button>`).join('')}
+    </div>
+    <div class="sheet-body">${body}</div>`;
+}
+
+/* ── Map ── */
+function initMap() {
+  if (mapDrawn) return; mapDrawn = true;
+  const svg = document.getElementById('mapSvg');
+  const W = 360, H = 200;
+  function proj(lon, lat) {
+    const x = (lon + 180) * (W / 360);
+    const r = lat * Math.PI / 180;
+    const n = Math.log(Math.tan(Math.PI/4 + r/2));
+    return { x: Math.max(4, Math.min(W-4, x)), y: Math.max(4, Math.min(H-4, H/2 - H*n/(2*Math.PI))) };
+  }
+  svg.innerHTML = `<rect width="${W}" height="${H}" fill="#D6EAF8"/>`;
+  [[-180,60,180,60],[-180,30,180,30],[-180,0,180,0],[-180,-30,180,-30],[-60,-80,-60,80],[0,-80,0,80],[60,-80,60,80],[120,-80,120,80]].forEach(([x1,y1,x2,y2]) => {
+    const p1=proj(x1,y1),p2=proj(x2,y2);
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',p1.x);l.setAttribute('y1',p1.y);l.setAttribute('x2',p2.x);l.setAttribute('y2',p2.y);
+    l.setAttribute('stroke','rgba(24,95,165,0.12)');l.setAttribute('stroke-width','0.5');svg.appendChild(l);
+  });
+  DESTINATIONS.forEach(d => {
+    const p = proj(d.lon, d.lat);
+    const color = CONT_COLORS[d.continent] || '#888';
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('cursor','pointer');
+    g.onclick = () => showMapPopup(d);
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r','4');
+    c.setAttribute('fill',color); c.setAttribute('stroke','rgba(255,255,255,0.85)'); c.setAttribute('stroke-width','1');
+    g.appendChild(c); svg.appendChild(g);
+  });
+}
+function showMapPopup(d) {
+  const el = document.getElementById('mapPopup');
+  const ap = (d.airports||[])[0]||{code:'N/A'};
+  el.classList.add('show');
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--text)">${d.flag} ${d.name}, ${d.country}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">~${d.budget.total}€/día · ${(d.tags||[]).slice(0,2).join(' · ')}</div>
+      </div>
+      <button onclick="document.getElementById('mapPopup').classList.remove('show')" style="background:none;border:none;font-size:18px;color:var(--text3)">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="ext-btn btn-blue" onclick="openSheet('${d.id}')">Ver destino</button>
+      <a class="ext-btn btn-sky"     href="https://www.skyscanner.es/vuelos/mad/${ap.code.toLowerCase()}/" target="_blank">Skyscanner</a>
+      <a class="ext-btn btn-gfl"     href="https://www.google.com/travel/flights?q=vuelos+Madrid+${encodeURIComponent(d.name)}" target="_blank">GFlights</a>
+    </div>`;
+}
+
+/* ── Plan ── */
+function initPlan() {
+  if (planInited) return; planInited = true;
+  ['bdA','bdB','itDest','flightFilter'].forEach(id => {
+    const sel = document.getElementById(id); if (!sel) return;
+    if (id === 'flightFilter') sel.innerHTML = '<option value="all">Todos los destinos</option>';
+    DESTINATIONS.forEach((d,j) => {
+      const o = document.createElement('option'); o.value=d.id;
+      o.textContent = `${d.flag} ${d.name} (${d.country})`;
+      if (id==='bdA' && j===0) o.selected=true;
+      if (id==='bdB' && j===1) o.selected=true;
+      sel.appendChild(o);
+    });
+  });
+  updateBudget();
+  renderCruises();
+  renderCars();
+}
+function showPlanTab(btn, id) {
+  ['pt-budget','pt-itin','pt-cruise','pt-cars'].forEach(t => document.getElementById(t).style.display = t===id?'block':'none');
+  document.querySelectorAll('#planSubTabs .stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateBudget() {
+  const a = DESTINATIONS.find(d => d.id === document.getElementById('bdA').value);
+  const b = DESTINATIONS.find(d => d.id === document.getElementById('bdB').value);
+  if (!a||!b) return;
+  const mx = Math.max(a.budget.total, b.budget.total);
+  document.getElementById('bdCards').innerHTML = [a,b].map(x => `
+    <div class="budget-dest-card">
+      <div class="bdc-flag">${x.flag}</div>
+      <div class="bdc-name">${x.name}, ${x.country}</div>
+      <div class="bdc-total">${x.budget.total}€/día</div>
+      <div class="bdc-curr">${x.budget.moneda||'Local'}</div>
+    </div>`).join('');
+  const cats = [{k:'hotel',i:'🏨',l:'Hotel'},{k:'comida',i:'🍽️',l:'Comida'},{k:'transporte',i:'🚇',l:'Transporte'},{k:'actividades',i:'🎟️',l:'Actividades'},{k:'total',i:'💶',l:'Total/día'}];
+  document.getElementById('bdBars').innerHTML = cats.map(c => `
+    <div class="bbar-row">
+      <div class="bbar-label"><span>${c.i} ${c.l}</span><span><b>${a.budget[c.k]}€</b> vs <b>${b.budget[c.k]}€</b></span></div>
+      <div class="bbar-tracks">
+        <div><div class="bbt-name">${a.name}</div><div class="bbt-bg"><div class="bbt-fill" style="width:${Math.round(a.budget[c.k]/mx*100)}%;background:${c.k==='total'?'#185FA5':'#378ADD'}"></div></div></div>
+        <div><div class="bbt-name">${b.name}</div><div class="bbt-bg"><div class="bbt-fill" style="width:${Math.round(b.budget[c.k]/mx*100)}%;background:${c.k==='total'?'#1D9E75':'#5DCAA5'}"></div></div></div>
+      </div>
+    </div>`).join('');
+  if (bdChartObj) bdChartObj.destroy();
+  const ctx = document.getElementById('bdChart').getContext('2d');
+  bdChartObj = new Chart(ctx,{type:'bar',data:{labels:['Hotel','Comida','Transporte','Act.'],datasets:[{label:a.name,data:[a.budget.hotel,a.budget.comida,a.budget.transporte,a.budget.actividades],backgroundColor:'#185FA5',borderRadius:5},{label:b.name,data:[b.budget.hotel,b.budget.comida,b.budget.transporte,b.budget.actividades],backgroundColor:'#1D9E75',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11},boxWidth:12}}},scales:{y:{ticks:{callback:v=>v+'€',font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  document.getElementById('bdAiBtn').onclick = () => openAI(`Compara presupuesto 7 días entre ${a.name} (${a.country}) y ${b.name} (${b.country}): vuelo, hotel, comida, actividades. ¿Cuál da mejor valor?`);
+}
+
+/* ── Itinerary ── */
+function genItinerary() {
+  const d = DESTINATIONS.find(x=>x.id===document.getElementById('itDest').value);
+  const days=document.getElementById('itDays').value;
+  const style=document.getElementById('itStyle').value;
+  const withW=document.getElementById('itWith').value;
+  if (!d) return;
+  const preview=[
+    {day:'Día 1 — Llegada',slots:[{t:'09:00',a:`Llegada a ${d.name} y check-in`,tip:'Pide habitación con la mejor vista'},{t:'11:30',a:'Primer paseo por el centro',tip:'Oriéntate sin prisa'},{t:'14:00',a:'Almuerzo en restaurante local',tip:'Pregunta al hotel su favorito'},{t:'16:30',a:'Atractivo emblemático principal',tip:'Compra entradas online'},{t:'20:00',a:'Cena local auténtica',tip:'Reserva con antelación'}]},
+    {day:'Día 2 — Cultura',slots:[{t:'08:30',a:'Desayuno en mercado histórico',tip:'Los mercados locales son mejores'},{t:'10:00',a:'Museo o monumento principal',tip:'Mañanas con menos gente'},{t:'13:30',a:`Almuerzo en zona gastronómica`,tip:`Prueba el plato de ${d.country}`},{t:'15:30',a:'Barrio histórico y arte urbano',tip:'Descubre rincones únicos'},{t:'19:30',a:'Puesta de sol en mirador',tip:'Llega 30 min antes'},{t:'21:00',a:'Cena de experiencia local',tip:'Reserva con 2-3 días'}]}
+  ];
+  document.getElementById('itinOut').innerHTML=`
+    <div class="preview-badge">✨ ${d.flag} ${d.name} · ${days} días · ${style} · ${withW}</div>
+    ${preview.map(day=>`<div class="itin-day"><div class="itin-hdr">${day.day}</div>${day.slots.map(s=>`<div class="itin-slot"><div class="itin-time">${s.t}</div><div><div class="itin-act">${s.a}</div><div class="itin-tip">${s.tip}</div></div></div>`).join('')}</div>`).join('')}
+    <button class="ai-cta" onclick="openAI('Genera itinerario COMPLETO ${days} días en ${d.name}, ${d.country} para ${withW}, estilo ${style}. Horarios exactos, restaurantes reales, lugares específicos y presupuesto diario.')">Itinerario completo con IA <span>↗</span></button>`;
+}
+
+/* ── Flights ── */
+function renderFlights() {
+  const f = document.getElementById('flightFilter').value;
+  const list = f==='all' ? DESTINATIONS : DESTINATIONS.filter(d=>d.id===f);
+  document.getElementById('flightsList').innerHTML = list.slice(0,15).map(d => {
+    const ap=(d.airports||[])[0]||{code:'N/A'};
+    const price=d.budget.total<120?'99€':d.budget.total<200?'199€':d.budget.total<300?'329€':'489€';
+    return `<div class="fl-card">
+      <div class="fl-top"><span class="fl-airline">${d.flag} ${d.name}</span><span class="fl-price">desde ${price}</span></div>
+      <div class="fl-info">MAD → ${ap.code} · ${d.country} · ${d.continent}</div>
+      <div>
+        <a class="ext-btn btn-sky"     href="https://www.skyscanner.es/vuelos/mad/${ap.code.toLowerCase()}/" target="_blank">Sky</a>
+        <a class="ext-btn btn-gfl"     href="https://www.google.com/travel/flights?q=vuelos+Madrid+${encodeURIComponent(d.name)}" target="_blank">GFlights</a>
+        <a class="ext-btn btn-iberia"  href="https://www.iberia.com/es/vuelos/?origin=MAD&destination=${ap.code}" target="_blank">Iberia</a>
+        <a class="ext-btn btn-edreams" href="https://www.edreams.es" target="_blank">eDreams</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Cruises ── */
+const CRUISES=[
+  {nm:'Mediterráneo Clásico',co:'MSC Cruceros',rt:'Barcelona → Marsella → Roma → Nápoles → Barcelona',dur:'7 noches',pr:'desde 599€',tags:['Todo incluido','Piscina'],url:'https://www.msccruises.es'},
+  {nm:'Caribe Perfecto',co:'Royal Caribbean',rt:'Miami → Nassau → Cozumel → Grand Cayman → Miami',dur:'7 noches',pr:'desde 749€',tags:['Bebidas premium','Shows'],url:'https://www.royalcaribbean.com/es'},
+  {nm:'Fiordos Noruegos',co:'Costa Cruceros',rt:'Copenhague → Bergen → Flåm → Oslo',dur:'10 noches',pr:'desde 890€',tags:['Auroras','Naturaleza'],url:'https://www.costacruises.es'},
+  {nm:'Vuelta al Mediterráneo',co:'Pullmantur',rt:'Madrid → Roma → Atenas → Dubrovnik → Venecia',dur:'14 noches',pr:'desde 1.290€',tags:['Vuelo incluido','Lujo'],url:'https://www.pullmantur.es'},
+  {nm:'Asia Extremo Oriente',co:'Princess Cruises',rt:'Tokio → Osaka → Hong Kong → Singapur',dur:'21 noches',pr:'desde 2.100€',tags:['Asia','Gastronomía'],url:'https://www.princess.com'},
+  {nm:'Islas Griegas y Turquía',co:'Norwegian',rt:'Atenas → Santorini → Mykonos → Kusadasi → Corfú',dur:'8 noches',pr:'desde 899€',tags:['Playas','Historia'],url:'https://www.ncl.com/es'},
+];
+function renderCruises() {
+  document.getElementById('cruisesList').innerHTML=CRUISES.map(c=>`
+    <div class="cruise-card">
+      <div class="cruise-top"><div><div class="cruise-nm">🚢 ${c.nm}</div><div class="cruise-co">${c.co} · ${c.dur}</div></div><div class="cruise-pr">${c.pr}/pers.</div></div>
+      <div class="cruise-rt">📍 ${c.rt}</div>
+      <div class="cruise-tags">${c.tags.map(t=>`<span class="ctag">${t}</span>`).join('')}</div>
+      <a class="ext-btn btn-cruise" href="${c.url}" target="_blank">Ver crucero</a>
+      <a class="ext-btn btn-booking" href="https://www.booking.com/cruises.html" target="_blank">Booking</a>
+    </div>`).join('');
+}
+
+/* ── Cars ── */
+const CARS=[
+  {i:'🚗',nm:'Compacto — VW Polo / similar',desc:'Ciudad y carreteras europeas',co:'Hertz',pr:'28€/día',url:'https://www.hertz.es'},
+  {i:'🚙',nm:'SUV — Toyota RAV4 / similar',desc:'Montaña y trayectos largos',co:'Europcar',pr:'55€/día',url:'https://www.europcar.es'},
+  {i:'🏎️',nm:'Premium — BMW Serie 3 / similar',desc:'Confort lujo para parejas',co:'Sixt',pr:'72€/día',url:'https://www.sixt.es'},
+  {i:'🚐',nm:'Minivan 7 plazas — Ford Tourneo',desc:'Familias y grupos grandes',co:'Avis',pr:'85€/día',url:'https://www.avis.es'},
+  {i:'⚡',nm:'Eléctrico — Tesla Model 3',desc:'Sin emisiones, cargadores Europa',co:'Rentalcars',pr:'68€/día',url:'https://www.rentalcars.com'},
+];
+function renderCars() {
+  document.getElementById('carsList').innerHTML=CARS.map(c=>`
+    <div class="car-card">
+      <div class="car-icon">${c.i}</div>
+      <div><div class="car-name">${c.nm}</div><div class="car-desc">${c.desc} · ${c.co}</div>
+        <a class="ext-btn btn-car" href="${c.url}" target="_blank">Reservar</a>
+        <a class="ext-btn btn-blue" href="https://www.rentalcars.com" target="_blank">Comparar</a>
+      </div>
+      <div class="car-price-box"><div class="car-price">${c.pr.split('/')[0]}</div><div class="car-per">/ día</div></div>
+    </div>`).join('');
+}
+
+/* ── Favs ── */
+function renderFavs() {
+  const list = DESTINATIONS.filter(d => isFav(d.id));
+  document.getElementById('favsCount').textContent = list.length;
+  if (!list.length) {
+    document.getElementById('favsGrid').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">❤️</div>
+        <div class="empty-title">Sin favoritos aún</div>
+        <div class="empty-text">Pulsa ♡ en cualquier destino para guardarlo aquí</div>
+      </div>`;
+    return;
+  }
+  document.getElementById('favsGrid').innerHTML = `<div class="fav-grid">${list.map(d=>`
+    <div class="fav-card" onclick="openSheet('${d.id}')">
+      <div class="fav-img" style="background:${d.bg}">${d.flag}</div>
+      <div class="fav-body">
+        <div class="fav-name">${d.name}</div>
+        <div class="fav-country">${d.country} · ${d.budget.total}€/día</div>
+        <button class="fav-rm" onclick="event.stopPropagation();toggleFav('${d.id}',null);renderFavs()">✕ Quitar</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ── Photos ── */
+function renderPhotos() {
+  const all = DESTINATIONS.flatMap(d => (d.photos||[]).map(p=>({...p,dest:d.name,bg:d.bg,id:d.id})));
+  document.getElementById('photosGrid').innerHTML = all.map(p=>`
+    <div class="photo-card" onclick="openSheet('${p.id}')">
+      <div class="photo-img" style="background:${p.bg}">${p.e}</div>
+      <div class="photo-label">${p.l}</div>
+      <div class="photo-sub">${p.s} · ${p.dest}</div>
+    </div>`).join('');
+}
+
+/* ── Search ── */
+document.getElementById('searchInput').addEventListener('input', () => {
+  renderDestGrid(curCont);
+  const p = document.getElementById('p-explore');
+  if (!p.classList.contains('active')) {
+    showPage('p-explore', document.querySelectorAll('.nav-item')[0]);
+  }
+});
+
+/* ── Install PWA ── */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+function installApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(r => {
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+  } else {
+    alert('Para instalar:\n\n📱 iOS/Safari: Toca "Compartir" → "Añadir a pantalla de inicio"\n\n🤖 Android/Chrome: Menú (⋮) → "Añadir a pantalla de inicio"');
+  }
+}
+function closeInstallBanner() { document.getElementById('installBanner').classList.remove('show'); }
+window.addEventListener('appinstalled', () => { document.getElementById('installBanner').classList.remove('show'); });
+
+/* ── AI helper ── */
+function openAI(prompt) {
+  window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener');
+}
+
+/* ── Offline detection ── */
+window.addEventListener('online',  () => document.getElementById('offlineBanner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('show'));
+
+/* ── Service Worker ── */
+function reloadApp() { window.location.reload(); }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('updateToast').classList.add('show');
+          }
+        });
+      });
+    });
+  });
+}
+
+/* ── Init ── */
+buildContFilter();
+renderDestGrid('Todos');
+updateFavBadge();
+renderFlights();
+</script>
+</body>
+</html>
